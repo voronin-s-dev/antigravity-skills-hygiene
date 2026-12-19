@@ -21,6 +21,7 @@
 - **`antigravity-skills-hygiene/SKILL.md`** — готовый навык (для агента): просто скопируйте папку в `~/.gemini/config/skills/` и попросите Antigravity *«проведи аудит и помоги навести порядок в навыках»*.
 - **`templates/GEMINI_SKILL_PROTOCOL.md`** — короткое правило для глобального `~/.gemini/config/GEMINI.md`, чтобы агент **сам** устанавливал новые скиллы правильно.
 - **`scripts/audit_skills.py`** — безопасный read-only скрипт (только stdlib Python): считает навыки, дубликаты, самые тяжёлые `description`, проверяет `.git` и показывает имена MCP-серверов **без вывода ключей и токенов**.
+- **`scripts/install_skill.py`** — установщик новых навыков в 1 команду: кладёт в нужный слой (`core` / `library` / `archive`), копирует обычными папками в проекты (`--project`), проверяет лимит 22 в ядре, длину `description` и добавляет `.agents/skills/` в `.git/info/exclude`.
 
 ---
 
@@ -82,6 +83,13 @@ python scripts/audit_skills.py
 
 ### Шаг 5. Зафиксируйте правило, чтобы агент сам держал порядок
 Скопируйте содержимое **`templates/GEMINI_SKILL_PROTOCOL.md`** в конец вашего `~/.gemini/config/GEMINI.md`.
+
+Для установки будущих навыков одной командой:
+```bash
+python scripts/install_skill.py ./my-skill --scope core
+python scripts/install_skill.py ./my-skill --scope library --project /path/to/projectA --project /path/to/projectB
+python scripts/install_skill.py ./my-skill --scope library --dry-run
+```
 
 После перезапуска Antigravity откройте **новый чат** в любом проекте и проверьте:
 - *«Есть ли у тебя навыки `<профильный-1>`, `<профильный-2>`?»* — должны быть в активном контексте.
