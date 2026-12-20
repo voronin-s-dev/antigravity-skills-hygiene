@@ -13,6 +13,7 @@ import json
 import re
 import subprocess
 from pathlib import Path
+from collections import Counter, defaultdict
 
 
 def extract_description(skill_dir: Path) -> tuple[str, int]:
@@ -168,6 +169,87 @@ def main() -> None:
                 notes.append(f"untracked git entries: {untracked}")
             suffix = f"  [!] {'; '.join(notes)}" if notes else ""
             print(f"  {p.name:28s}: {len(dirs):2d} local skills{suffix}")
+
+        # Check graphify-out/ vs graphify availability
+        graph_missing = []
+        for p in sorted(args.projects_dir.iterdir()):
+            if not p.is_dir() or p.name.startswith("."):
+                continue
+            if (p / "graphify-out").is_dir():
+                in_core = (gc / "skills" / "graphify").is_dir()
+                in_proj = (p / ".agents" / "skills" / "graphify").is_dir()
+                if not in_core and not in_proj:
+                    graph_missing.append(p.name)
+        if graph_missing:
+            print(f"\n  [!] Projects with graphify-out/ missing graphify skill: {', '.join(graph_missing)}")
+
+        # Check explicit skill references in AGENTS.md / GEMINI.md / CLAUDE.md
+        all_known = set(by_name.keys())
+        rule_gaps = []
+        for p in sorted(args.projects_dir.iterdir()):
+            if not p.is_dir() or p.name.startswith("."):
+                continue
+            doc_txt = ""
+            for fn in ("AGENTS.md", "GEMINI.md", "CLAUDE.md"):
+                fp = p / fn
+                if fp.exists():
+                    doc_txt += "\n" + fp.read_text(encoding="utf-8", errors="replace")
+            if not doc_txt:
+                continue
+            missing_refs = []
+            for s in sorted(all_known):
+                if len(s) < 6 or s in {"social", "design", "memory", "lesson", "recall"}:
+                    continue
+                if re.search(rf"(?<![a-zA-Z0-9_-]){re.escape(s)}(?![a-zA-Z0-9_-])", doc_txt):
+                    in_core = (gc / "skills" / s).is_dir()
+                    in_proj = (p / ".agents" / "skills" / s).is_dir()
+                    if not in_core and not in_proj:
+                        missing_refs.append(s)
+            if missing_refs:
+                rule_gaps.append(f"{p.name}: {', '.join(missing_refs)}")
+        if rule_gaps:
+            print("\n=== 7. MISSING SKILLS REFERENCED IN PROJECT RULES ===")
+            for g in rule_gaps:
+                print(f"  [!] {g}")
+
+    # Real read_file(SKILL.md) usage across Antigravity conversation transcripts
+    brain_dir = home / ".gemini" / "antigravity" / "brain"
+    if brain_dir.is_dir():
+        known_skills = set()
+        for label in ("config/skills", ".agents/skills", "config/skills-library", "config/.skills-disabled"):
+            known_skills.update(d.name for d in list_skill_dirs(sources[label]))
+        reads: Counter[str] = Counter()
+        convs_read: dict[str, set[str]] = defaultdict(set)
+        convs_total = 0
+        for tfile in brain_dir.glob("*/.system_generated/logs/transcript.jsonl"):
+            convs_total += 1
+            cid = tfile.parent.parent.parent.name
+            try:
+                for line in tfile.open(encoding="utf-8", errors="replace"):
+                    if ("SKILL.md" not in line and "skill.md" not in line) or (
+                        "read_file" not in line and "view_file" not in line
+                    ):
+                        continue
+                    for m in re.finditer(r"([a-zA-Z0-9._-]+)[\\/]+SKILL\.md", line, re.I):
+                        sname = m.group(1)
+                        if sname in known_skills:
+                            reads[sname] += 1
+                            convs_read[sname].add(cid)
+            except Exception:
+                continue
+
+        print(f"\n=== 8. REAL USAGE (read_file on SKILL.md across {convs_total} transcripts) ===")
+        for name, cset in sorted(convs_read.items(), key=lambda kv: (-len(kv[1]), -reads[kv[0]]))[:25]:
+            if (gc / "skills" / name).is_dir():
+                tier = "CORE"
+            elif (gc / "skills-library" / name).is_dir():
+                tier = "LIB"
+            elif (gc / ".skills-disabled" / name).is_dir():
+                tier = "ARCH"
+            else:
+                tier = "OTHER"
+            warn = "  [!] used often — consider CORE" if tier in {"LIB", "ARCH"} and len(cset) >= 5 else ""
+            print(f"  {name:32s} | {tier:5s} | {len(cset):3d} convs | {reads[name]:3d} reads{warn}")
 
 
 if __name__ == "__main__":

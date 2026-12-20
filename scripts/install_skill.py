@@ -84,7 +84,7 @@ def main() -> int:
         help="Project root(s) to copy this skill into (.agents/skills/<name>). Repeatable.",
     )
     parser.add_argument("--name", type=str, default=None, help="Override target folder name")
-    parser.add_argument("--max-core", type=int, default=22, help="Global core skill limit (default: 22)")
+    parser.add_argument("--max-core", type=int, default=30, help="Global core skill limit (default: 30)")
     parser.add_argument("--max-desc", type=int, default=350, help="Description warning threshold (default: 350 chars)")
     parser.add_argument("--force", action="store_true", help="Overwrite existing target folder")
     parser.add_argument("--dry-run", action="store_true", help="Preview actions without modifying disk")
