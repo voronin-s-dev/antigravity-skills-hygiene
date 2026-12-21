@@ -184,7 +184,12 @@ def main() -> None:
             print(f"\n  [!] Projects with graphify-out/ missing graphify skill: {', '.join(graph_missing)}")
 
         # Check explicit skill references in AGENTS.md / GEMINI.md / CLAUDE.md
-        all_known = set(by_name.keys())
+        # Exclude builtin and plugin skills (already loaded globally when enabled)
+        global_non_user = set()
+        for label, root in sources.items():
+            if label == "builtin" or label.startswith("plugin:"):
+                global_non_user.update(d.name for d in list_skill_dirs(root))
+        all_known = set(by_name.keys()) - global_non_user
         rule_gaps = []
         for p in sorted(args.projects_dir.iterdir()):
             if not p.is_dir() or p.name.startswith("."):
@@ -248,8 +253,18 @@ def main() -> None:
                 tier = "ARCH"
             else:
                 tier = "OTHER"
-            warn = "  [!] used often — consider CORE" if tier in {"LIB", "ARCH"} and len(cset) >= 5 else ""
+            warn = "  [!] used often — check CORE vs project scope" if tier in {"LIB", "ARCH"} and len(cset) >= 5 else ""
             print(f"  {name:32s} | {tier:5s} | {len(cset):3d} convs | {reads[name]:3d} reads{warn}")
+
+        arch_used = sorted(
+            (len(cset), reads[name], name)
+            for name, cset in convs_read.items()
+            if (gc / ".skills-disabled" / name).is_dir()
+        )
+        if arch_used:
+            print("\n=== 9. ARCHIVED SKILLS WITH REAL READS (VERIFY BEFORE KEEPING DISABLED) ===")
+            for cnum, rnum, name in reversed(arch_used):
+                print(f"  [!] {name:30s} | {cnum:3d} convs | {rnum:3d} reads")
 
 
 if __name__ == "__main__":

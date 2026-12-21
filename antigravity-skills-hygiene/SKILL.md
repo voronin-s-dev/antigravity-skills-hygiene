@@ -13,15 +13,16 @@ Run a safe, **evidence-based**, zero-loss audit and 3-tier reorganization of ski
 2. **Audit first, never edit without approval.** Show exact counts, duplicates, real usage stats, and the proposed tier mapping before moving or deleting anything.
 3. **Always back up first.** Copy `~/.gemini/config/skills/`, `~/.agents/skills/` (if present), `mcp_config.json`, `config.json`, and `skills.json` into `~/.gemini/config/backups/pre-reorg-YYYY-MM-DD/`.
 4. **Never print secrets.** Never echo `headers`, `Authorization`, API keys, or tokens from `mcp_config.json`.
-5. **Protect bootstrap & high-frequency skills.** Never archive or demote heavily used cross-project skills (such as `aar`, `using-superpowers`, `memory-discipline`, `graphify`, `grill-me`, `antislop-copywriting`) without checking real usage counts first.
-6. **Use real directories on Windows.** Antigravity skips Windows NTFS junctions/reparse points in `.agents/skills/` and `.agents/plugins/`, and project-level `skills.json`/`plugins.json` may not load reliably in all versions.
-7. **Keep MCP servers global.** Workspace `.agents/plugins/` does not reliably mount `mcp_config.json`. Register MCP servers in `~/.gemini/config/mcp_config.json` or globally toggled plugins.
-8. **Preserve differing project copies.** When removing redundant project copies of Core skills, compare `SKILL.md` bytes first and keep customized project forks untouched.
+5. **Protect bootstrap & high-frequency skills.** Never archive or demote genuinely universal cross-project skills (such as `aar`, `using-superpowers`, `memory-discipline`, `grill-me`, `antislop-copywriting`, `self-improve`) without checking real usage counts and reading `SKILL.md` first.
+6. **Avoid Core bloat.** High usage in ONE project does NOT make a skill universal. Keep project-specific tools (such as `playwright-cli`, `graphify`, `wordpress-pro`) in `skills-library/` and copy them only into the projects that actually need them (e.g., `graphify` only where `graphify-out/` exists).
+7. **Use real directories on Windows.** Antigravity skips Windows NTFS junctions/reparse points in `.agents/skills/` and `.agents/plugins/`, and project-level `skills.json`/`plugins.json` may not load reliably in all versions.
+8. **Keep MCP servers global.** Workspace `.agents/plugins/` does not reliably mount `mcp_config.json`. Register MCP servers in `~/.gemini/config/mcp_config.json` or globally toggled plugins.
+9. **Preserve differing project copies.** When removing redundant project copies of Core skills, compare `SKILL.md` bytes first and keep customized project forks untouched.
 
 ## Target 3-Tier Layout
 
-- `~/.gemini/config/skills/` — **Global Core** (≤ 30 skills, ~1.8–2.2k tokens: universal workflows, debugging, TDD, planning, memory, anti-slop, security, find-skills, plus any skill actually used in ≥ 5 conversations across multiple projects).
-- `~/.gemini/config/skills-library/` — **Shared Library** (single source of truth for domain skills, NOT auto-scanned). Copy needed skills into `<project>/.agents/skills/<name>/` as real directories.
+- `~/.gemini/config/skills/` — **Global Core** (≤ 30 skills, ~1.8–2.2k tokens: genuinely universal workflows, debugging, TDD, planning, memory, anti-slop, self-improvement, security, find-skills).
+- `~/.gemini/config/skills-library/` — **Shared Library** (single source of truth for domain and subset-of-projects skills, NOT auto-scanned). Copy needed skills into `<project>/.agents/skills/<name>/` as real directories.
 - `~/.gemini/config/.skills-disabled/` — **Archive** (truly unused or unrelated skills; zero token cost).
 
 ## Workflow
@@ -31,8 +32,8 @@ Run the bundled `scripts/audit_skills.py --projects-dir <path>`:
 1. Count skills in `~/.gemini/config/skills/`, `~/.agents/skills/`, built-in skills, and plugin skills.
 2. Identify byte-for-byte duplicates vs differing copies between `~/.agents/skills/` and `~/.gemini/config/skills/`.
 3. Rank the top 15 longest `SKILL.md` descriptions (note: Cyrillic text costs ~2–3× more tokens than English).
-4. **Review real `read_file(SKILL.md)` usage counts across all transcripts.** Flag any `LIB` or `ARCH` skill used in ≥ 5 conversations.
-5. **Check `graphify-out/` and rule files (`AGENTS.md`, `GEMINI.md`, `CLAUDE.md`)** for referenced skills missing from a project.
+4. **Review real `read_file(SKILL.md)` usage counts across all transcripts.** Flag any `ARCH` skill with ≥ 1 real read and any `LIB` skill used in ≥ 5 conversations so you can verify whether it is truly cross-project (Core) or single-project (Library).
+5. **Check `graphify-out/` and rule files (`AGENTS.md`, `GEMINI.md`, `CLAUDE.md`)** for referenced skills missing from a project. Also read `SKILL.md` for low-count meta/distiller tools (e.g., `self-improve`) before archiving them.
 6. List MCP server names (without secrets!) and plugin names from `config.json`.
 7. Check for auto-update scripts/sidecars (e.g., `npx skills update -g -y`) that could repopulate `~/.agents/skills/`.
 8. Check Git repos for untracked `.agents/skills/` entries.

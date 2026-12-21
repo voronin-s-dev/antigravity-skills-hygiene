@@ -3,7 +3,7 @@
 
 Enforces the 3-tier Core / Library / Archive layout without touching ~/.agents/skills/:
 - Never creates Windows NTFS junctions or symlinks (always real directories).
-- Checks global core ceiling (default: 22 skills).
+- Checks global core ceiling (default: 30 skills).
 - Warns on long SKILL.md descriptions (>350 chars) or Cyrillic text (higher token cost).
 - Excludes untracked .agents/skills/ via .git/info/exclude inside Git projects.
 
