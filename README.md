@@ -20,6 +20,7 @@
 - **`README.md`** — эта инструкция (для человека).
 - **`antigravity-skills-hygiene/SKILL.md`** — готовый навык (для агента): просто скопируйте папку в `~/.gemini/config/skills/` и попросите Antigravity *«проведи аудит и помоги навести порядок в навыках»*.
 - **`templates/GEMINI_SKILL_PROTOCOL.md`** — короткое правило для глобального `~/.gemini/config/GEMINI.md`, чтобы агент **сам** устанавливал новые скиллы правильно.
+- **`templates/sync_skills_updates.ps1`** — опциональный параметризованный шаблон еженедельной проверки и синхронизации (без зашитых путей; агент предложит его как выбор на финальном шаге).
 - **`scripts/audit_skills.py`** — безопасный read-only скрипт (только stdlib Python): считает навыки, дубликаты, самые тяжёлые `description`, **реальные вызовы `read_file` из `transcript.jsonl`**, `graphify-out/`, ссылки в `AGENTS.md`/`GEMINI.md`/`CLAUDE.md`, `.git` и имена MCP-серверов **без вывода ключей и токенов**.
 - **`scripts/install_skill.py`** — установщик новых навыков в 1 команду: кладёт в нужный слой (`core` / `library` / `archive`), копирует обычными папками в проекты (`--project`), проверяет лимит 30 в ядре, длину `description` и добавляет `.agents/skills/` в `.git/info/exclude`.
 

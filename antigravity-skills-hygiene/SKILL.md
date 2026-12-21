@@ -60,3 +60,7 @@ Present a concise table mapping every unique skill to **Core**, **Library**, or 
 2. Re-run `scripts/audit_skills.py --projects-dir <path>` to confirm 0 missing rule-referenced skills and 0 high-usage skills left in `ARCH`.
 3. Ask the user to restart Antigravity, check **Settings → Projects → <project> → Plugins** for real MCP token weights and 0 dropped-skill warnings, and confirm in a **new project chat** that both a Core skill (e.g., `/aar`) and a domain skill are active.
 4. Remind the user where the backup lives for rollback.
+5. **Offer optional ongoing protection (multiple-choice question):** Ask the user if they want to add ongoing hygiene automation so bloat does not creep back:
+   - **(Recommended) Install weekly sync/audit script:** Copy `templates/sync_skills_updates.ps1` to `~/.gemini/config/scripts/sync_skills_updates.ps1` with their `-ProjectsRoot` (and optionally schedule it weekly with the user's preferred scheduler/sidecar). Checks `~/.agents/skills/` duplicates, Core ≤ 30 ceiling, bloated descriptions (>350 chars), and syncs newer `skills-library/` updates to matching project `.agents/skills/`.
+   - **Manual audit only:** Run `scripts/audit_skills.py --projects-dir <path>` on demand when needed.
+   - **Nothing extra:** Rely on the `GEMINI.md` protocol rule alone.
